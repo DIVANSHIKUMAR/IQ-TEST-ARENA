@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IQ Tester Arena</title>
+    <style>
+        :root {
+            --bg-base: #07111f;
+            --bg-soft: #0f1d35;
+            --panel: rgba(12, 22, 38, 0.84);
+            --panel-strong: rgba(16, 30, 53, 0.96);
+            --line: rgba(255, 255, 255, 0.08);
+            --text: #f3f6fb;
+            --muted: #9db0c9;
+            --accent: #ff8f61;
+            --accent-strong: #ff6f3c;
+            --accent-alt: #57d0be;
+            --success: #73e29f;
+            --warning: #f4c75f;
+            --danger: #ff6f7d;
+            --shadow: 0 24px 60px rgba(0, 0, 0, 0.34);
+            --radius-lg: 28px;
+            --radius-md: 18px;
+            --radius-sm: 12px;
+            --max-width: 1120px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            color-scheme: dark;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, rgba(87, 208, 190, 0.18), transparent 26%),
+                radial-gradient(circle at top right, rgba(255, 143, 97, 0.18), transparent 22%),
+                linear-gradient(135deg, #07111f 0%, #0c1630 48%, #0f1e36 100%);
+            touch-action: manipulation;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        button {
+            border: 0;
+            cursor: pointer;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .page-shell {
+            position: relative;
+            overflow: hidden;
+            min-height: 100vh;
+            padding: 28px 18px 36px;
+        }
+
+        .ambient {
+            position: absolute;
+            border-radius: 999px;
+            filter: blur(14px);
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .ambient.one {
+            width: 320px;
+            height: 320px;
+            top: -80px;
+            left: -80px;
+            background: rgba(87, 208, 190, 0.2);
+        }
+
+        .ambient.two {
+            width: 260px;
+            height: 260px;
+            right: -70px;
+            bottom: 10%;
+            background: rgba(255, 143, 97, 0.18);
+        }
+
+        .app-shell {
+            position: relative;
+            z-index: 1;
+            width: min(100%, var(--max-width));
+            margin: 0 auto;
+        }
+
+        .screen {
+            display: grid;
+            gap: 18px;
+            animation: fade-up 220ms ease-out;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+        }
+
+        .hero-card,
+        .screen-header,
+        .game-panel,
+        .side-panel,
+        .mode-card,
+        .summary-card {
+            padding: 24px;
+        }
+
+        .hero-card {
+            display: grid;
+            gap: 14px;
+            background:
+                linear-gradient(135deg, rgba(255, 143, 97, 0.14), rgba(87, 208, 190, 0.12)),
+                var(--panel-strong);
+        }
+
+        .hero-top {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .hero-card h1,
+        .screen-title,
+        .mode-card h3 {
+            margin: 0;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-card h1 {
+            font-size: clamp(2.2rem, 5vw, 4rem);
+            line-height: 1;
+        }
+
+        .hero-card p,
+        .mode-card p,
+        .screen-subtitle,
+        .helper-copy,
+        .summary-copy,
+        .feedback-copy {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            width: fit-content;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #ffe7dc;
+            background: rgba(255, 143, 97, 0.14);
+        }
+
+        .hero-actions,
+        .mode-actions,
+        .action-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .stats-grid,
+        .mode-grid,
+        .meta-grid,
+        .summary-grid {
+            display: grid;
+            gap: 14px;
+        }
+
+        .stats-grid,
+        .meta-grid,
+        .summary-grid {
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        }
+
+        .mode-grid {
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        }
+
+        .stat-card,
+        .meta-card {
+            padding: 18px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .stat-label,
+        .meta-label {
+            font-size: 0.82rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .stat-value,
+        .meta-value {
+            margin-top: 10px;
+            font-size: clamp(1.25rem, 2vw, 1.8rem);
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat-copy,
+        .meta-copy {
+            margin-top: 8px;
+            color: var(--muted);
+            line-height: 1.45;
+            font-size: 0.95rem;
+        }
+
+        .mode-card {
+            display: grid;
+            gap: 14px;
+        }
+
+        .mode-card h3 {
+            font-size: 1.45rem;
+        }
+
+        .mode-tag {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: fit-content;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            background: rgba(87, 208, 190, 0.12);
+            color: #c1fff5;
+        }
+
+        .screen-header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .screen-title {
+            font-size: clamp(1.7rem, 3vw, 2.3rem);
+        }
+
+        .game-layout {
+            display: grid;
+            gap: 18px;
+            grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.8fr);
+        }
+
+        .game-panel,
+        .side-panel {
+            display: grid;
+            gap: 18px;
+        }
+
+        .screen-cluster {
+            display: grid;
+            gap: 14px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 48px;
+            padding: 12px 18px;
+            border-radius: 999px;
+            font-weight: 700;
+            transition: transform 160ms ease, background 160ms ease, opacity 160ms ease, border-color 160ms ease;
+            will-change: transform;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.58;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-primary {
+            color: #08111e;
+            background: linear-gradient(135deg, var(--accent), #ffb48f);
+        }
+
+        .btn-secondary {
+            color: var(--text);
+            border: 1px solid rgba(87, 208, 190, 0.28);
+            background: rgba(87, 208, 190, 0.1);
+        }
+
+        .btn-ghost {
+            color: var(--text);
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .btn-wide {
+            width: 100%;
+        }
+
+        .stage {
+            position: relative;
+            overflow: hidden;
+            display: grid;
+            place-items: center;
+            min-height: 290px;
+            padding: 24px;
+            border-radius: 24px;
+            border: 1px solid var(--line);
+            text-align: center;
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02));
+            user-select: none;
+        }
+
+        .stage::after {
+            content: "";
+            position: absolute;
+            inset: auto -40px -85px auto;
+            width: 160px;
+            height: 160px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+            filter: blur(4px);
+        }
+
+        .stage-idle {
+            background:
+                linear-gradient(160deg, rgba(255, 143, 97, 0.1), rgba(255, 255, 255, 0.03)),
+                rgba(255, 255, 255, 0.02);
+        }
+
+        .stage-waiting {
+            background:
+                linear-gradient(160deg, rgba(255, 111, 125, 0.18), rgba(255, 255, 255, 0.03)),
+                rgba(255, 255, 255, 0.02);
+        }
+
+        .stage-ready {
+            background:
+                linear-gradient(160deg, rgba(115, 226, 159, 0.25), rgba(255, 255, 255, 0.03)),
+                rgba(255, 255, 255, 0.02);
+        }
+
+        .stage-result {
+            background:
+                linear-gradient(160deg, rgba(87, 208, 190, 0.18), rgba(255, 255, 255, 0.03)),
+                rgba(255, 255, 255, 0.02);
+        }
+
+        .stage-label {
+            position: relative;
+            z-index: 1;
+            font-size: clamp(1.8rem, 4vw, 3.6rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        .stage-caption {
+            position: relative;
+            z-index: 1;
+            margin-top: 10px;
+            color: rgba(243, 246, 251, 0.8);
+            font-size: 1rem;
+            line-height: 1.45;
+        }
+
+        .history-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .history-pill {
+            padding: 10px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.04);
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .feedback-copy {
+            padding: 16px 18px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .feedback-copy strong {
+            color: var(--text);
+        }
+
+        .feedback-success {
+            border-color: rgba(115, 226, 159, 0.3);
+            background: rgba(115, 226, 159, 0.08);
+        }
+
+        .feedback-warning {
+            border-color: rgba(244, 199, 95, 0.28);
+            background: rgba(244, 199, 95, 0.08);
+        }
+
+        .feedback-danger {
+            border-color: rgba(255, 111, 125, 0.28);
+            background: rgba(255, 111, 125, 0.08);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 12px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            transform-origin: left center;
+            background: linear-gradient(90deg, var(--accent), var(--warning));
+            transition: transform 90ms linear;
+        }
+
+        .question-card {
+            display: grid;
+            gap: 16px;
+            padding: 22px;
+            border-radius: 24px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .question-top {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .question-prompt {
+            margin: 0;
+            font-size: clamp(1.4rem, 3vw, 2rem);
+            line-height: 1.3;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option-button {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 12px;
+            align-items: center;
+            width: 100%;
+            padding: 15px 16px;
+            border-radius: 18px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text);
+            text-align: left;
+            transition: border-color 160ms ease, transform 160ms ease, background 160ms ease;
+        }
+
+        .option-button:hover {
+            transform: translateY(-1px);
+            border-color: rgba(255, 143, 97, 0.3);
+        }
+
+        .option-key {
+            display: inline-grid;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.06);
+            font-size: 0.88rem;
+            font-weight: 800;
+        }
+
+        .option-button.is-correct {
+            border-color: rgba(115, 226, 159, 0.34);
+            background: rgba(115, 226, 159, 0.12);
+        }
+
+        .option-button.is-wrong {
+            border-color: rgba(255, 111, 125, 0.34);
+            background: rgba(255, 111, 125, 0.11);
+        }
+
+        .option-button.is-muted {
+            opacity: 0.6;
+        }
+
+        .summary-card {
+            display: grid;
+            gap: 16px;
+        }
+
+        .summary-title {
+            margin: 0;
+            font-size: clamp(1.5rem, 3vw, 2.1rem);
+        }
+
+        .memory-stage {
+            display: grid;
+            gap: 14px;
+        }
+
+        .memory-display {
+            display: grid;
+            place-items: center;
+            min-height: 210px;
+            padding: 20px;
+            border-radius: 24px;
+            border: 1px solid var(--line);
+            background:
+                linear-gradient(160deg, rgba(87, 208, 190, 0.08), rgba(255, 255, 255, 0.02)),
+                rgba(255, 255, 255, 0.03);
+            text-align: center;
+        }
+
+        .memory-main {
+            font-size: clamp(2.2rem, 6vw, 4.6rem);
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .memory-copy {
+            margin-top: 12px;
+            color: var(--muted);
+            line-height: 1.45;
+        }
+
+        .memory-track {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .memory-chip {
+            display: inline-grid;
+            place-items: center;
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.04);
+            font-weight: 800;
+            color: rgba(243, 246, 251, 0.4);
+            transition: transform 120ms ease, background 120ms ease, color 120ms ease, border-color 120ms ease;
+        }
+
+        .memory-chip.is-active {
+            color: var(--text);
+            border-color: rgba(255, 143, 97, 0.34);
+            background: rgba(255, 143, 97, 0.16);
+            transform: translateY(-1px);
+        }
+
+        .memory-chip.is-revealed {
+            color: var(--text);
+            background: rgba(87, 208, 190, 0.15);
+            border-color: rgba(87, 208, 190, 0.3);
+        }
+
+        .input-wrap {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 12px;
+        }
+
+        .input {
+            width: 100%;
+            min-height: 50px;
+            padding: 12px 16px;
+            border-radius: 16px;
+            border: 1px solid var(--line);
+            outline: none;
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .input:focus {
+            border-color: rgba(255, 143, 97, 0.5);
+            box-shadow: 0 0 0 3px rgba(255, 143, 97, 0.12);
+        }
+
+        .helper-copy strong {
+            color: var(--text);
+        }
+
+        .chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .mini-chip {
+            padding: 8px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .mini-chip strong {
+            color: var(--text);
+        }
+
+        .empty-copy {
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        @media (max-width: 900px) {
+            .game-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .page-shell {
+                padding-inline: 14px;
+            }
+
+            .hero-card,
+            .screen-header,
+            .game-panel,
+            .side-panel,
+            .mode-card,
+            .summary-card {
+                padding: 18px;
+            }
+
+            .input-wrap {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation: none !important;
+                transition: none !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        @keyframes fade-up {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-shell">
+        <div class="ambient one"></div>
+        <div class="ambient two"></div>
+
+        <main class="app-shell">
+            <section id="home-screen" class="screen">
+                <div class="hero-card panel">
+                    <div class="hero-top">
+                        <div>
+                            <div class="eyebrow">Speed · Logic · Recall</div>
+                            <h1>IQ Tester Arena</h1>
+                        </div>
+                        <div class="mini-chip"><strong>Offline-ready</strong> and faster to load</div>
+                    </div>
+                    <p>Challenge reaction speed, logic puzzles, general knowledge, and short-term memory in a smoother one-page game with saved personal bests.</p>
+                    <div class="hero-actions">
+                        <button class="btn btn-primary" data-action="start-quiz" data-quiz="iq">Start IQ Sprint</button>
+                        <button class="btn btn-secondary" data-action="start-reaction">Open Reaction Lab</button>
+                    </div>
+                    <div class="chip-row" id="home-status-row">
+                        <div class="mini-chip">Loading your best runs...</div>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card panel">
+                        <div class="stat-label">Best Reaction</div>
+                        <div class="stat-value" id="stat-best-reaction">--</div>
+                        <div class="stat-copy" id="stat-best-reaction-copy">Finish a reaction session to set your first benchmark.</div>
+                    </div>
+                    <div class="stat-card panel">
+                        <div class="stat-label">Best IQ Score</div>
+                        <div class="stat-value" id="stat-best-iq">0 / 0</div>
+                        <div class="stat-copy" id="stat-best-iq-copy">Multiple-choice rounds now track score, streak, and time pressure.</div>
+                    </div>
+                    <div class="stat-card panel">
+                        <div class="stat-label">Best Memory Level</div>
+                        <div class="stat-value" id="stat-best-memory">Level 0</div>
+                        <div class="stat-copy" id="stat-best-memory-copy">Climb higher by repeating longer digit patterns with limited lives.</div>
+                    </div>
+                    <div class="stat-card panel">
+                        <div class="stat-label">Sessions Played</div>
+                        <div class="stat-value" id="stat-total-sessions">0</div>
+                        <div class="stat-copy" id="stat-total-sessions-copy">Every completed run updates your home dashboard automatically.</div>
+                    </div>
+                </div>
+
+                <div class="mode-grid">
+                    <article class="mode-card panel">
+                        <span class="mode-tag">Reaction</span>
+                        <h3>Reaction Lab</h3>
+                        <p>Five rounds, false-start tracking, live averages, and a speed rank at the end.</p>
+                        <div class="mode-actions">
+                            <button class="btn btn-primary btn-wide" data-action="start-reaction">Play Reaction Lab</button>
+                        </div>
+                    </article>
+
+                    <article class="mode-card panel">
+                        <span class="mode-tag">Logic</span>
+                        <h3>IQ Sprint</h3>
+                        <p>Multiple-choice pattern and reasoning questions with a countdown bar, streak meter, and score bonus for fast answers.</p>
+                        <div class="mode-actions">
+                            <button class="btn btn-primary btn-wide" data-action="start-quiz" data-quiz="iq">Play IQ Sprint</button>
+                        </div>
+                    </article>
+
+                    <article class="mode-card panel">
+                        <span class="mode-tag">Knowledge</span>
+                        <h3>World Facts</h3>
+                        <p>A cleaner general knowledge mode now shares the same timer, progress, and score summary system.</p>
+                        <div class="mode-actions">
+                            <button class="btn btn-secondary btn-wide" data-action="start-quiz" data-quiz="gk">Play World Facts</button>
+                        </div>
+                    </article>
+
+                    <article class="mode-card panel">
+                        <span class="mode-tag">Memory</span>
+                        <h3>Memory Ladder</h3>
+                        <p>Digit sequences now scale by level, reveal one step at a time, and give you three lives to keep the run going.</p>
+                        <div class="mode-actions">
+                            <button class="btn btn-secondary btn-wide" data-action="start-memory">Play Memory Ladder</button>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <section id="reaction-screen" class="screen" hidden>
+                <div class="screen-header panel">
+                    <div>
+                        <div class="eyebrow">Reaction Lab</div>
+                        <h2 class="screen-title">Tap only when the stage flips green</h2>
+                        <p class="screen-subtitle">A five-round session now tracks best tap, average time, and false starts instead of a single isolated click.</p>
+                    </div>
+                    <button class="btn btn-ghost" data-action="go-home">Back to Menu</button>
+                </div>
+
+                <div class="game-layout">
+                    <div class="game-panel panel">
+                        <div id="reaction-stage" class="stage stage-idle" role="button" tabindex="0" aria-label="Reaction test stage">
+                            <div>
+                                <div id="reaction-stage-label" class="stage-label">Ready?</div>
+                                <div id="reaction-stage-caption" class="stage-caption">Press start, then tap the stage only when it turns green.</div>
+                            </div>
+                        </div>
+                        <div class="action-row">
+                            <button id="reaction-start-btn" class="btn btn-primary">Start 5-Round Challenge</button>
+                            <button class="btn btn-ghost" data-action="go-home">Exit</button>
+                        </div>
+                        <div id="reaction-feedback" class="feedback-copy" aria-live="polite">
+                            Your last few taps will appear here once the session begins.
+                        </div>
+                        <div class="screen-cluster">
+                            <div class="helper-copy"><strong>Tip:</strong> early taps count as false starts, but the same round continues so you can recover without losing the whole run.</div>
+                            <div id="reaction-history" class="history-row">
+                                <div class="history-pill">No rounds recorded yet.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <aside class="side-panel panel">
+                        <div class="meta-grid">
+                            <div class="meta-card">
+                                <div class="meta-label">Round</div>
+                                <div class="meta-value" id="reaction-round">0 / 5</div>
+                                <div class="meta-copy">Progress through the current challenge.</div>
+                            </div>
+                            <div class="meta-card">
+                                <div class="meta-label">Best Tap</div>
+                                <div class="meta-value" id="reaction-best">--</div>
+                                <div class="meta-copy">Fastest single reaction this run.</div>
+                            </div>
+                            <div class="meta-card">
+                                <div class="meta-label">Average</div>
+                                <div class="meta-value" id="reaction-average">--</div>
+                                <div class="meta-copy">Average over completed rounds.</div>
+                            </div>
+                            <div class="meta-card">
+                                <div class="meta-label">False Starts</div>
+                                <div class="meta-value" id="reaction-false-starts">0</div>
+                                <div class="meta-copy">Taps before green goes live.</div>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </section>
+
+            <section id="quiz-screen" class="screen" hidden>
+                <div class="screen-header panel">
+                    <div>
+                        <div class="eyebrow" id="quiz-eyebrow">IQ Sprint</div>
+                        <h2 class="screen-title" id="quiz-title">Choose the strongest answer</h2>
+                        <p class="screen-subtitle" id="quiz-subtitle">Questions are timed now, so fast accurate answers are worth more.</p>
+                    </div>
+                    <button class="btn btn-ghost" data-action="go-home">Back to Menu</button>
+                </div>
+
+                <div class="game-layout">
+                    <div class="game-panel panel">
+                        <div id="quiz-play-area" class="screen-cluster">
+                            <div class="question-card">
+                                <div class="question-top">
+                                    <div class="mini-chip"><strong id="quiz-progress-label">Question 1 / 6</strong></div>
+                                    <div class="mini-chip"><strong id="quiz-time-label">12.0s</strong> left</div>
+                                </div>
+                                <div class="progress-track" aria-hidden="true">
+                                    <div id="quiz-progress-bar" class="progress-bar"></div>
+                                </div>
+                                <p id="quiz-prompt" class="question-prompt">Loading question...</p>
+                                <div id="quiz-options" class="options-grid"></div>
+                            </div>
+                            <div id="quiz-feedback" class="feedback-copy" aria-live="polite">
+                                Pick an answer or use keys 1-4 on desktop.
+                            </div>
+                        </div>
+
+                        <div id="quiz-summary" class="summary-card panel" hidden></div>
+                    </div>
+
+                    <aside class="side-panel panel">
+                        <div class="meta-grid">
+                            <div class="meta-card">
+                                <div class="meta-label">Score</div>
+                                <div class="meta-value" id="quiz-score">0</div>
+                                <div class="meta-copy">Points combine correct answers with remaining time.</div>
+                            </div>
+                            <div class="meta-card">
+                                <div class="meta-label">Correct</div>
+                                <div class="meta-value" id="quiz-correct">0</div>
+                                <div class="meta-copy">How many questions you have answered correctly so far.</div>
+                            </div>
+                            <div class="meta-card">
+                                <div class="meta-label">Streak</div>
+                                <div class="meta-value" id="quiz-streak">0</div>
+                                <div class="meta-copy">Consecutive correct answers in this run.</div>
+                            </div>
+                            <div class="meta-card">
+                                <div class="meta-label">Timeouts</div>
+                                <div class="meta-value" id="quiz-timeouts">0</div>
+                                <div class="meta-copy">Questions that expired before an answer.</div>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </section>
+
+            <section id="memory-screen" class="screen" hidden>
+                <div class="screen-header panel">
+                    <div>
+                        <div class="eyebrow">Memory Ladder</div>
+                        <h2 class="screen-title">Watch the pattern, then type it back</h2>
+                        <p class="screen-subtitle">Each level adds one more digit. You get three lives, and the reveal now plays one step at a time for a clearer rhythm.</p>
+                    </div>
+                    <button class="btn btn-ghost" data-action="go-home">Back to Menu</button>
+                </div>
+
+                <div class="game-layout">
+                    <div class="game-panel panel">
+                        <div class="memory-stage">
+                            <div id="memory-display" class="memory-display">
+                                <div>
+                                    <div id="memory-main" class="memory-main">----</div>
+                                    <div id="memory-copy" class="memory-copy">Press start to begin your first sequence.</div>
+                                </div>
+                            </div>
+                            <div id="memory-track" class="memory-track">
+                                <div class="history-pill">Your next sequence preview will appear here.</div>
+                            </div>
+                            <div class="input-wrap">
+                                <input id="memory-input" class="input" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Type the digits with or without spaces" disabled>
+                                <button id="memory-submit" class="btn btn-primary" disabled>Submit</button>
+                            </div>
+                            <div class="action-row">
+                                <button id="memory-start-btn" class="btn btn-secondary">Start Memory Run</button>
+                                <button class="btn btn-ghost" data-action="go-home">Exit</button>
+                            </div>
+                            <div id="memory-feedback" class="feedback-copy" aria-live="polite">
+                                Longer sequences earn more points, so accuracy matters more as the level climbs.
+                            </div>
+                        </div>
+                    </div>
+
+                    <aside class="side-panel panel">
+                        <div class="meta-grid">
+                            <div class="meta-card">
+                                <div class="meta-label">Level</div>
+                                <div class="meta-value" id="memory-level">0</div>
+                                <div class="meta-copy">Current sequence length is level plus three.</div>
+                            </div>
+                            <div class="meta-card">
+                                <div class="meta-label">Lives</div>
+                                <div class="meta-value" id="memory-lives">3</div>
+                                <div class="meta-copy">Lose all three and the run ends.</div>
+                            </div>
+                            <div class="meta-card">
+                                <div class="meta-label">Score</div>
+                                <div class="meta-value" id="memory-score">0</div>
+                                <div class="meta-copy">Correct answers add level-based points.</div>
+                            </div>
+                            <div class="meta-card">
+                                <div class="meta-label">Best Level</div>
+                                <div class="meta-value" id="memory-best-level">0</div>
+                                <div class="meta-copy">Saved between sessions on this device.</div>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const TOTAL_REACTION_ROUNDS = 5;
+        const QUIZ_DURATION_MS = 12000;
+        const PROFILE_STORAGE_KEY = "iq-tester-arena-profile";
+
+        const QUESTION_BANKS = {
+            iq: [
+                {
+                    prompt: "Which number comes next: 3, 6, 12, 24, ?",
+                    options: ["30", "36", "42", "48"],
+                    answer: "48",
+                    insight: "Each number doubles, so 24 becomes 48."
+                },
+                {
+                    prompt: "Book is to reading as fork is to what?",
+                    options: ["drawing", "eating", "writing", "counting"],
+                    answer: "eating",
+                    insight: "A fork is a tool used for eating, just as a book is used for reading."
+                },
+                {
+                    prompt: "All zins are bors. All bors are lats. Which statement must be true?",
+                    options: ["All lats are zins", "All zins are lats", "Some lats are not bors", "No zins are lats"],
+                    answer: "All zins are lats",
+                    insight: "If every zin is inside bors and every bor is inside lats, then every zin must also be a lat."
+                },
+                {
+                    prompt: "Which item does not belong with the others?",
+                    options: ["triangle", "square", "circle", "cube"],
+                    answer: "cube",
+                    insight: "A cube is three-dimensional, while the others are flat shapes."
+                },
+                {
+                    prompt: "Ana is taller than Ben. Ben is taller than Carla. Who is the shortest?",
+                    options: ["Ana", "Ben", "Carla", "Cannot tell"],
+                    answer: "Carla",
+                    insight: "If Ana > Ben > Carla, then Carla is shortest."
+                },
+                {
+                    prompt: "Two painters can paint two walls in two minutes. How many walls can four painters paint in two minutes?",
+                    options: ["2", "4", "6", "8"],
+                    answer: "4",
+                    insight: "Doubling the painters doubles the walls in the same amount of time."
+                }
+            ],
+            gk: [
+                {
+                    prompt: "What is the capital city of Australia?",
+                    options: ["Sydney", "Canberra", "Melbourne", "Perth"],
+                    answer: "Canberra",
+                    insight: "Canberra is Australia's capital, even though Sydney and Melbourne are larger."
+                },
+                {
+                    prompt: "Which ocean is the largest on Earth?",
+                    options: ["Atlantic Ocean", "Indian Ocean", "Pacific Ocean", "Arctic Ocean"],
+                    answer: "Pacific Ocean",
+                    insight: "The Pacific Ocean covers more area than any other ocean."
+                },
+                {
+                    prompt: "What is the chemical symbol for gold?",
+                    options: ["Ag", "Gd", "Au", "Go"],
+                    answer: "Au",
+                    insight: "Gold's symbol is Au, from the Latin word aurum."
+                },
+                {
+                    prompt: "Who wrote the novel '1984'?",
+                    options: ["George Orwell", "Aldous Huxley", "Jane Austen", "Mark Twain"],
+                    answer: "George Orwell",
+                    insight: "George Orwell published '1984' in 1949."
+                },
+                {
+                    prompt: "Which animal is the fastest on land?",
+                    options: ["Lion", "Horse", "Cheetah", "Greyhound"],
+                    answer: "Cheetah",
+                    insight: "The cheetah is widely recognized as the fastest land animal."
+                },
+                {
+                    prompt: "Which instrument records earthquake activity?",
+                    options: ["Barometer", "Thermometer", "Altimeter", "Seismograph"],
+                    answer: "Seismograph",
+                    insight: "A seismograph detects and records ground movement."
+                }
+            ]
+        };
+
+        const dom = {
+            screens: Array.from(document.querySelectorAll(".screen")),
+            homeScreen: document.getElementById("home-screen"),
+            homeStatusRow: document.getElementById("home-status-row"),
+            statBestReaction: document.getElementById("stat-best-reaction"),
+            statBestReactionCopy: document.getElementById("stat-best-reaction-copy"),
+            statBestIq: document.getElementById("stat-best-iq"),
+            statBestIqCopy: document.getElementById("stat-best-iq-copy"),
+            statBestMemory: document.getElementById("stat-best-memory"),
+            statBestMemoryCopy: document.getElementById("stat-best-memory-copy"),
+            statTotalSessions: document.getElementById("stat-total-sessions"),
+            reactionScreen: document.getElementById("reaction-screen"),
+            reactionStage: document.getElementById("reaction-stage"),
+            reactionStageLabel: document.getElementById("reaction-stage-label"),
+            reactionStageCaption: document.getElementById("reaction-stage-caption"),
+            reactionStartBtn: document.getElementById("reaction-start-btn"),
+            reactionFeedback: document.getElementById("reaction-feedback"),
+            reactionHistory: document.getElementById("reaction-history"),
+            reactionRound: document.getElementById("reaction-round"),
+            reactionBest: document.getElementById("reaction-best"),
+            reactionAverage: document.getElementById("reaction-average"),
+            reactionFalseStarts: document.getElementById("reaction-false-starts"),
+            quizScreen: document.getElementById("quiz-screen"),
+            quizEyebrow: document.getElementById("quiz-eyebrow"),
+            quizTitle: document.getElementById("quiz-title"),
+            quizSubtitle: document.getElementById("quiz-subtitle"),
+            quizPlayArea: document.getElementById("quiz-play-area"),
+            quizSummary: document.getElementById("quiz-summary"),
+            quizProgressLabel: document.getElementById("quiz-progress-label"),
+            quizTimeLabel: document.getElementById("quiz-time-label"),
+            quizProgressBar: document.getElementById("quiz-progress-bar"),
+            quizPrompt: document.getElementById("quiz-prompt"),
+            quizOptions: document.getElementById("quiz-options"),
+            quizFeedback: document.getElementById("quiz-feedback"),
+            quizScore: document.getElementById("quiz-score"),
+            quizCorrect: document.getElementById("quiz-correct"),
+            quizStreak: document.getElementById("quiz-streak"),
+            quizTimeouts: document.getElementById("quiz-timeouts"),
+            memoryScreen: document.getElementById("memory-screen"),
+            memoryDisplay: document.getElementById("memory-display"),
+            memoryMain: document.getElementById("memory-main"),
+            memoryCopy: document.getElementById("memory-copy"),
+            memoryTrack: document.getElementById("memory-track"),
+            memoryInput: document.getElementById("memory-input"),
+            memorySubmit: document.getElementById("memory-submit"),
+            memoryStartBtn: document.getElementById("memory-start-btn"),
+            memoryFeedback: document.getElementById("memory-feedback"),
+            memoryLevel: document.getElementById("memory-level"),
+            memoryLives: document.getElementById("memory-lives"),
+            memoryScore: document.getElementById("memory-score"),
+            memoryBestLevel: document.getElementById("memory-best-level")
+        };
+
+        const appState = {
+            currentScreen: "home-screen",
+            timers: {
+                timeouts: new Set(),
+                raf: null
+            },
+            profile: loadProfile(),
+            reaction: {
+                round: 0,
+                times: [],
+                falseStarts: 0,
+                phase: "idle",
+                startTime: 0
+            },
+            quiz: {
+                type: "iq",
+                questions: [],
+                index: 0,
+                correct: 0,
+                streak: 0,
+                bestStreak: 0,
+                score: 0,
+                timeouts: 0,
+                locked: false,
+                questionStart: 0,
+                questionDeadline: 0,
+                lastRemaining: QUIZ_DURATION_MS
+            },
+            memory: {
+                level: 0,
+                lives: 3,
+                score: 0,
+                sequence: [],
+                acceptingInput: false
+            }
+        };
+
+        function loadProfile() {
+            const fallback = {
+                bestReactionMs: null,
+                bestReactionAverageMs: null,
+                bestIQCorrect: 0,
+                bestIQTotal: QUESTION_BANKS.iq.length,
+                bestGKCorrect: 0,
+                bestGKTotal: QUESTION_BANKS.gk.length,
+                bestMemoryLevel: 0,
+                totalSessions: 0
+            };
+
+            try {
+                const raw = window.localStorage.getItem(PROFILE_STORAGE_KEY);
+                if (!raw) {
+                    return fallback;
+                }
+
+                return { ...fallback, ...JSON.parse(raw) };
+            } catch (error) {
+                return fallback;
+            }
+        }
+
+        function saveProfile() {
+            try {
+                window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(appState.profile));
+            } catch (error) {
+                // Ignore storage failures so the game still works in stricter environments.
+            }
+        }
+
+        function queueTimeout(callback, delay) {
+            const timeoutId = window.setTimeout(() => {
+                appState.timers.timeouts.delete(timeoutId);
+                callback();
+            }, delay);
+
+            appState.timers.timeouts.add(timeoutId);
+            return timeoutId;
+        }
+
+        function clearManagedTimers() {
+            appState.timers.timeouts.forEach((timeoutId) => window.clearTimeout(timeoutId));
+            appState.timers.timeouts.clear();
+
+            if (appState.timers.raf) {
+                window.cancelAnimationFrame(appState.timers.raf);
+                appState.timers.raf = null;
+            }
+        }
+
+        function showScreen(screenId) {
+            clearManagedTimers();
+            appState.currentScreen = screenId;
+
+            dom.screens.forEach((screen) => {
+                screen.hidden = screen.id !== screenId;
+            });
+
+            if (screenId === "home-screen") {
+                renderHomeStats();
+            }
+        }
+
+        function shuffle(array) {
+            const next = [...array];
+            for (let index = next.length - 1; index > 0; index -= 1) {
+                const swapIndex = Math.floor(Math.random() * (index + 1));
+                [next[index], next[swapIndex]] = [next[swapIndex], next[index]];
+            }
+            return next;
+        }
+
+        function formatMs(value) {
+            if (value === null || value === undefined) {
+                return "--";
+            }
+
+            return `${Math.round(value)} ms`;
+        }
+
+        function formatScore(correct, total) {
+            return `${correct} / ${total}`;
+        }
+
+        function setFeedback(element, message, tone = "") {
+            element.className = `feedback-copy${tone ? ` ${tone}` : ""}`;
+            element.innerHTML = message;
+        }
+
+        function renderHomeStats() {
+            const { profile } = appState;
+            const reactionBest = profile.bestReactionMs ? formatMs(profile.bestReactionMs) : "--";
+            const reactionAverage = profile.bestReactionAverageMs ? formatMs(profile.bestReactionAverageMs) : "No average yet";
+
+            dom.statBestReaction.textContent = reactionBest;
+            dom.statBestReactionCopy.textContent = profile.bestReactionMs
+                ? `Best average so far: ${reactionAverage}.`
+                : "Finish a reaction session to set your first benchmark.";
+
+            dom.statBestIq.textContent = formatScore(profile.bestIQCorrect, profile.bestIQTotal);
+            dom.statBestIqCopy.textContent = `Best World Facts run: ${formatScore(profile.bestGKCorrect, profile.bestGKTotal)}.`;
+
+            dom.statBestMemory.textContent = `Level ${profile.bestMemoryLevel}`;
+            dom.statBestMemoryCopy.textContent = profile.bestMemoryLevel > 0
+                ? "Your memory ladder high mark is saved automatically."
+                : "Reach higher levels to build your saved memory streak.";
+
+            dom.statTotalSessions.textContent = String(profile.totalSessions);
+
+            dom.homeStatusRow.replaceChildren();
+            const statusItems = [
+                profile.bestReactionMs ? `Fastest tap: ${formatMs(profile.bestReactionMs)}` : "Fastest tap: waiting for first run",
+                `IQ best: ${formatScore(profile.bestIQCorrect, profile.bestIQTotal)}`,
+                `Memory best: Level ${profile.bestMemoryLevel}`
+            ];
+
+            statusItems.forEach((text) => {
+                const chip = document.createElement("div");
+                chip.className = "mini-chip";
+                chip.textContent = text;
+                dom.homeStatusRow.appendChild(chip);
+            });
+        }
+
+        function startReactionChallenge() {
+            showScreen("reaction-screen");
+            appState.reaction = {
+                round: 0,
+                times: [],
+                falseStarts: 0,
+                phase: "idle",
+                startTime: 0
+            };
+
+            dom.reactionStartBtn.textContent = "Restart Challenge";
+            updateReactionStats();
+            setReactionStage("stage-idle", "Focus up", "Wait for the stage to turn green, then tap as quickly as you can.");
+            setFeedback(dom.reactionFeedback, "Your challenge starts with round one in a moment.");
+            renderReactionHistory();
+            queueTimeout(beginReactionRound, 650);
+        }
+
+        function beginReactionRound() {
+            const nextRound = appState.reaction.round + 1;
+            appState.reaction.phase = "waiting";
+            updateReactionStats();
+            setReactionStage("stage-waiting", `Round ${nextRound}`, "Do not tap yet. An early tap counts as a false start.");
+
+            const delay = 1200 + Math.random() * 2500;
+            queueTimeout(() => {
+                appState.reaction.phase = "ready";
+                appState.reaction.startTime = performance.now();
+                setReactionStage("stage-ready", "Tap now", "The timer is live. Hit the stage as soon as you see green.");
+            }, delay);
+        }
+
+        function handleReactionTap() {
+            if (appState.currentScreen !== "reaction-screen") {
+                return;
+            }
+
+            if (appState.reaction.phase === "waiting") {
+                appState.reaction.falseStarts += 1;
+                updateReactionStats();
+                setReactionStage("stage-waiting", "Too early", "That was a false start. Hold steady for the green flash.");
+                setFeedback(
+                    dom.reactionFeedback,
+                    `False start recorded. <strong>${appState.reaction.falseStarts}</strong> so far. This round is still active, so stay ready.`,
+                    "feedback-danger"
+                );
+                return;
+            }
+
+            if (appState.reaction.phase !== "ready") {
+                return;
+            }
+
+            const reactionTime = performance.now() - appState.reaction.startTime;
+            appState.reaction.times.push(reactionTime);
+            appState.reaction.round += 1;
+            appState.reaction.phase = "result";
+
+            updateReactionStats();
+            renderReactionHistory();
+
+            const average = getAverage(appState.reaction.times);
+            setReactionStage("stage-result", formatMs(reactionTime), `Round ${appState.reaction.round} locked in. Average: ${formatMs(average)}.`);
+
+            if (appState.reaction.round >= TOTAL_REACTION_ROUNDS) {
+                finishReactionChallenge();
+                return;
+            }
+
+            setFeedback(
+                dom.reactionFeedback,
+                `Strong tap. Round <strong>${appState.reaction.round}</strong> is done. Next round starts automatically.`,
+                "feedback-success"
+            );
+
+            queueTimeout(beginReactionRound, 1100);
+        }
+
+        function finishReactionChallenge() {
+            const average = getAverage(appState.reaction.times);
+            const best = Math.min(...appState.reaction.times);
+            const rank = getReactionRank(average);
+
+            appState.profile.totalSessions += 1;
+            appState.profile.bestReactionMs = appState.profile.bestReactionMs === null
+                ? best
+                : Math.min(appState.profile.bestReactionMs, best);
+            appState.profile.bestReactionAverageMs = appState.profile.bestReactionAverageMs === null
+                ? average
+                : Math.min(appState.profile.bestReactionAverageMs, average);
+            saveProfile();
+
+            setReactionStage("stage-result", rank.label, `${formatMs(best)} best tap · ${formatMs(average)} average over ${TOTAL_REACTION_ROUNDS} rounds.`);
+            setFeedback(
+                dom.reactionFeedback,
+                `Challenge complete. <strong>${rank.label}</strong> - ${rank.copy} False starts: <strong>${appState.reaction.falseStarts}</strong>.`,
+                rank.tone
+            );
+            updateReactionStats();
+            renderHomeStats();
+        }
+
+        function getReactionRank(average) {
+            if (average < 260) {
+                return { label: "Elite reflexes", copy: "You are reacting exceptionally quickly.", tone: "feedback-success" };
+            }
+            if (average < 340) {
+                return { label: "Sharp form", copy: "That is a strong, controlled reaction pace.", tone: "feedback-success" };
+            }
+            if (average < 430) {
+                return { label: "Solid timing", copy: "You have a reliable baseline to improve from.", tone: "feedback-warning" };
+            }
+            return { label: "Warm-up zone", copy: "A few more rounds should help your timing settle.", tone: "feedback-danger" };
+        }
+
+        function updateReactionStats() {
+            const { round, times, falseStarts } = appState.reaction;
+            dom.reactionRound.textContent = `${round} / ${TOTAL_REACTION_ROUNDS}`;
+            dom.reactionBest.textContent = times.length ? formatMs(Math.min(...times)) : "--";
+            dom.reactionAverage.textContent = times.length ? formatMs(getAverage(times)) : "--";
+            dom.reactionFalseStarts.textContent = String(falseStarts);
+        }
+
+        function renderReactionHistory() {
+            dom.reactionHistory.replaceChildren();
+
+            if (!appState.reaction.times.length) {
+                const pill = document.createElement("div");
+                pill.className = "history-pill";
+                pill.textContent = "No rounds recorded yet.";
+                dom.reactionHistory.appendChild(pill);
+                return;
+            }
+
+            appState.reaction.times.forEach((time, index) => {
+                const pill = document.createElement("div");
+                pill.className = "history-pill";
+                pill.textContent = `R${index + 1}: ${formatMs(time)}`;
+                dom.reactionHistory.appendChild(pill);
+            });
+        }
+
+        function setReactionStage(stageClass, label, caption) {
+            dom.reactionStage.className = `stage ${stageClass}`;
+            dom.reactionStageLabel.textContent = label;
+            dom.reactionStageCaption.textContent = caption;
+        }
+
+        function startQuiz(type) {
+            showScreen("quiz-screen");
+
+            const bank = QUESTION_BANKS[type];
+            appState.quiz = {
+                type,
+                questions: shuffle(bank).map((question) => {
+                    const options = shuffle(question.options);
+                    return { ...question, options };
+                }),
+                index: 0,
+                correct: 0,
+                streak: 0,
+                bestStreak: 0,
+                score: 0,
+                timeouts: 0,
+                locked: false,
+                questionStart: 0,
+                questionDeadline: 0,
+                lastRemaining: QUIZ_DURATION_MS
+            };
+
+            dom.quizEyebrow.textContent = type === "iq" ? "IQ Sprint" : "World Facts";
+            dom.quizTitle.textContent = type === "iq"
+                ? "Spot the pattern and choose quickly"
+                : "Answer fast and keep your streak alive";
+            dom.quizSubtitle.textContent = type === "iq"
+                ? "Each correct answer earns points plus a speed bonus from the countdown."
+                : "The general knowledge deck now shares the same faster multiple-choice flow.";
+            dom.quizSummary.hidden = true;
+            dom.quizPlayArea.hidden = false;
+            updateQuizMeta();
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const { quiz } = appState;
+            const question = quiz.questions[quiz.index];
+
+            if (!question) {
+                finishQuiz();
+                return;
+            }
+
+            quiz.locked = false;
+            dom.quizProgressLabel.textContent = `Question ${quiz.index + 1} / ${quiz.questions.length}`;
+            dom.quizPrompt.textContent = question.prompt;
+            setFeedback(dom.quizFeedback, "Pick an answer or use keys 1-4 on desktop.", "");
+            renderQuizOptions(question.options);
+            startQuizTimer();
+            updateQuizMeta();
+        }
+
+        function renderQuizOptions(options) {
+            dom.quizOptions.replaceChildren();
+
+            const fragment = document.createDocumentFragment();
+            options.forEach((option, index) => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "option-button";
+                button.dataset.optionIndex = String(index);
+                button.innerHTML = `<span class="option-key">${index + 1}</span><span>${option}</span>`;
+                fragment.appendChild(button);
+            });
+
+            dom.quizOptions.appendChild(fragment);
+        }
+
+        function startQuizTimer() {
+            if (appState.timers.raf) {
+                window.cancelAnimationFrame(appState.timers.raf);
+            }
+
+            const now = performance.now();
+            appState.quiz.questionStart = now;
+            appState.quiz.questionDeadline = now + QUIZ_DURATION_MS;
+            appState.quiz.lastRemaining = QUIZ_DURATION_MS;
+            updateQuizTimer(now);
+        }
+
+        function updateQuizTimer(now = performance.now()) {
+            if (appState.currentScreen !== "quiz-screen" || appState.quiz.locked) {
+                appState.timers.raf = null;
+                return;
+            }
+
+            const remaining = Math.max(0, appState.quiz.questionDeadline - now);
+            appState.quiz.lastRemaining = remaining;
+            dom.quizTimeLabel.textContent = `${(remaining / 1000).toFixed(1)}s`;
+            dom.quizProgressBar.style.transform = `scaleX(${remaining / QUIZ_DURATION_MS})`;
+
+            if (remaining <= 0) {
+                resolveQuizAnswer(null, true);
+                return;
+            }
+
+            appState.timers.raf = window.requestAnimationFrame(updateQuizTimer);
+        }
+
+        function resolveQuizAnswer(selectedIndex, timedOut = false) {
+            const { quiz } = appState;
+            if (quiz.locked) {
+                return;
+            }
+
+            quiz.locked = true;
+
+            if (appState.timers.raf) {
+                window.cancelAnimationFrame(appState.timers.raf);
+                appState.timers.raf = null;
+            }
+
+            const question = quiz.questions[quiz.index];
+            const selectedAnswer = selectedIndex === null ? null : question.options[selectedIndex];
+            const isCorrect = selectedAnswer === question.answer;
+
+            highlightQuizAnswers(question, selectedAnswer);
+
+            if (timedOut) {
+                quiz.timeouts += 1;
+                quiz.streak = 0;
+                setFeedback(
+                    dom.quizFeedback,
+                    `Time ran out. <strong>${question.answer}</strong> was correct. ${question.insight}`,
+                    "feedback-danger"
+                );
+            } else if (isCorrect) {
+                quiz.correct += 1;
+                quiz.streak += 1;
+                quiz.bestStreak = Math.max(quiz.bestStreak, quiz.streak);
+                quiz.score += 100 + Math.round(quiz.lastRemaining / 120);
+                setFeedback(
+                    dom.quizFeedback,
+                    `Correct. <strong>${question.insight}</strong>`,
+                    "feedback-success"
+                );
+            } else {
+                quiz.streak = 0;
+                setFeedback(
+                    dom.quizFeedback,
+                    `Not this one. <strong>${question.answer}</strong> was correct. ${question.insight}`,
+                    "feedback-danger"
+                );
+            }
+
+            updateQuizMeta();
+            queueTimeout(() => {
+                appState.quiz.index += 1;
+                renderQuizQuestion();
+            }, 1250);
+        }
+
+        function highlightQuizAnswers(question, selectedAnswer) {
+            const buttons = Array.from(dom.quizOptions.querySelectorAll(".option-button"));
+
+            buttons.forEach((button) => {
+                const option = question.options[Number(button.dataset.optionIndex)];
+                button.disabled = true;
+
+                if (option === question.answer) {
+                    button.classList.add("is-correct");
+                } else if (option === selectedAnswer) {
+                    button.classList.add("is-wrong");
+                } else {
+                    button.classList.add("is-muted");
+                }
+            });
+        }
+
+        function updateQuizMeta() {
+            dom.quizScore.textContent = String(appState.quiz.score);
+            dom.quizCorrect.textContent = String(appState.quiz.correct);
+            dom.quizStreak.textContent = String(appState.quiz.streak);
+            dom.quizTimeouts.textContent = String(appState.quiz.timeouts);
+        }
+
+        function finishQuiz() {
+            const { quiz, profile } = appState;
+            const total = quiz.questions.length;
+            const accuracy = Math.round((quiz.correct / total) * 100);
+            const deckName = quiz.type === "iq" ? "IQ Sprint" : "World Facts";
+
+            profile.totalSessions += 1;
+
+            if (quiz.type === "iq" && quiz.correct > profile.bestIQCorrect) {
+                profile.bestIQCorrect = quiz.correct;
+                profile.bestIQTotal = total;
+            }
+
+            if (quiz.type === "gk" && quiz.correct > profile.bestGKCorrect) {
+                profile.bestGKCorrect = quiz.correct;
+                profile.bestGKTotal = total;
+            }
+
+            saveProfile();
+            renderHomeStats();
+
+            dom.quizPlayArea.hidden = true;
+            dom.quizSummary.hidden = false;
+            dom.quizSummary.innerHTML = `
+                <div class="eyebrow">${deckName} Complete</div>
+                <h3 class="summary-title">${quiz.correct} correct out of ${total}</h3>
+                <p class="summary-copy">You finished with ${quiz.score} points, ${accuracy}% accuracy, and a best streak of ${quiz.bestStreak}.</p>
+                <div class="summary-grid">
+                    <div class="meta-card">
+                        <div class="meta-label">Timeouts</div>
+                        <div class="meta-value">${quiz.timeouts}</div>
+                        <div class="meta-copy">Questions lost to the clock.</div>
+                    </div>
+                    <div class="meta-card">
+                        <div class="meta-label">Best Saved</div>
+                        <div class="meta-value">${quiz.type === "iq" ? formatScore(profile.bestIQCorrect, profile.bestIQTotal) : formatScore(profile.bestGKCorrect, profile.bestGKTotal)}</div>
+                        <div class="meta-copy">Top run stored on this device.</div>
+                    </div>
+                    <div class="meta-card">
+                        <div class="meta-label">Next Goal</div>
+                        <div class="meta-value">${accuracy >= 80 ? "Raise speed" : "Raise accuracy"}</div>
+                        <div class="meta-copy">${accuracy >= 80 ? "You are ready to chase more timer bonus points." : "A slower, steadier pace should improve the result."}</div>
+                    </div>
+                </div>
+                <div class="action-row">
+                    <button class="btn btn-primary" data-action="start-quiz" data-quiz="${quiz.type}">Play Again</button>
+                    <button class="btn btn-secondary" data-action="start-quiz" data-quiz="${quiz.type === "iq" ? "gk" : "iq"}">Switch Deck</button>
+                    <button class="btn btn-ghost" data-action="go-home">Back to Menu</button>
+                </div>
+            `;
+        }
+
+        function startMemoryRun() {
+            showScreen("memory-screen");
+            appState.memory = {
+                level: 1,
+                lives: 3,
+                score: 0,
+                sequence: [],
+                acceptingInput: false
+            };
+
+            dom.memoryStartBtn.textContent = "Restart Memory Run";
+            dom.memoryInput.value = "";
+            dom.memoryInput.disabled = true;
+            dom.memorySubmit.disabled = true;
+            setFeedback(dom.memoryFeedback, "Watch the pattern carefully. The input box unlocks when the reveal ends.", "");
+            updateMemoryMeta();
+            queueTimeout(playMemoryLevel, 500);
+        }
+
+        function playMemoryLevel() {
+            const length = appState.memory.level + 3;
+            const sequence = Array.from({ length }, () => String(Math.floor(Math.random() * 10)));
+            appState.memory.sequence = sequence;
+            appState.memory.acceptingInput = false;
+
+            dom.memoryInput.value = "";
+            dom.memoryInput.disabled = true;
+            dom.memorySubmit.disabled = true;
+            renderMemoryTrack(sequence.length);
+            dom.memoryMain.textContent = "----";
+            dom.memoryCopy.textContent = `Level ${appState.memory.level}. Watch ${sequence.length} digits.`;
+            highlightMemoryChip(-1);
+
+            sequence.forEach((digit, index) => {
+                queueTimeout(() => {
+                    dom.memoryMain.textContent = digit;
+                    dom.memoryCopy.textContent = `Digit ${index + 1} of ${sequence.length}`;
+                    revealMemoryChip(index, digit);
+                }, 450 + index * 720);
+            });
+
+            queueTimeout(() => {
+                dom.memoryMain.textContent = sequence.map(() => "?").join(" ");
+                dom.memoryCopy.textContent = "Your turn. Type the full pattern with or without spaces.";
+                maskMemoryTrack();
+                appState.memory.acceptingInput = true;
+                dom.memoryInput.disabled = false;
+                dom.memorySubmit.disabled = false;
+                dom.memoryInput.focus();
+            }, 450 + sequence.length * 720);
+        }
+
+        function renderMemoryTrack(length) {
+            dom.memoryTrack.replaceChildren();
+            const fragment = document.createDocumentFragment();
+
+            for (let index = 0; index < length; index += 1) {
+                const chip = document.createElement("div");
+                chip.className = "memory-chip";
+                chip.textContent = "•";
+                chip.dataset.memoryIndex = String(index);
+                fragment.appendChild(chip);
+            }
+
+            dom.memoryTrack.appendChild(fragment);
+        }
+
+        function revealMemoryChip(activeIndex, digit) {
+            const chips = Array.from(dom.memoryTrack.querySelectorAll(".memory-chip"));
+            chips.forEach((chip, index) => {
+                chip.classList.toggle("is-active", index === activeIndex);
+                chip.classList.toggle("is-revealed", index < activeIndex);
+                if (index === activeIndex) {
+                    chip.textContent = digit;
+                }
+                if (index > activeIndex) {
+                    chip.textContent = "•";
+                }
+            });
+        }
+
+        function maskMemoryTrack() {
+            const chips = Array.from(dom.memoryTrack.querySelectorAll(".memory-chip"));
+            chips.forEach((chip) => {
+                chip.classList.remove("is-active", "is-revealed");
+                chip.textContent = "•";
+            });
+        }
+
+        function highlightMemoryChip(activeIndex) {
+            const chips = Array.from(dom.memoryTrack.querySelectorAll(".memory-chip"));
+            chips.forEach((chip, index) => {
+                chip.classList.toggle("is-active", index === activeIndex);
+            });
+        }
+
+        function submitMemoryAnswer() {
+            if (!appState.memory.acceptingInput) {
+                return;
+            }
+
+            const cleanedInput = dom.memoryInput.value.replace(/\s+/g, "");
+            const expected = appState.memory.sequence.join("");
+            appState.memory.acceptingInput = false;
+            dom.memoryInput.disabled = true;
+            dom.memorySubmit.disabled = true;
+
+            if (cleanedInput === expected) {
+                appState.memory.score += appState.memory.level * 120;
+                setFeedback(
+                    dom.memoryFeedback,
+                    `Correct. Level <strong>${appState.memory.level}</strong> is cleared, and the next pattern will be longer.`,
+                    "feedback-success"
+                );
+                appState.memory.level += 1;
+                updateMemoryMeta();
+                queueTimeout(playMemoryLevel, 1100);
+                return;
+            }
+
+            appState.memory.lives -= 1;
+            updateMemoryMeta();
+            dom.memoryMain.textContent = expected.split("").join(" ");
+            dom.memoryCopy.textContent = `Correct pattern: ${expected.split("").join(" ")}`;
+
+            if (appState.memory.lives > 0) {
+                setFeedback(
+                    dom.memoryFeedback,
+                    `Not quite. You have <strong>${appState.memory.lives}</strong> lives left, and the same level will reload with a fresh pattern.`,
+                    "feedback-warning"
+                );
+                queueTimeout(playMemoryLevel, 1500);
+                return;
+            }
+
+            finishMemoryRun();
+        }
+
+        function finishMemoryRun() {
+            const completedLevel = appState.memory.level - 1;
+            appState.profile.totalSessions += 1;
+            appState.profile.bestMemoryLevel = Math.max(appState.profile.bestMemoryLevel, completedLevel);
+            saveProfile();
+            renderHomeStats();
+
+            setFeedback(
+                dom.memoryFeedback,
+                `Run complete. You reached <strong>level ${completedLevel}</strong> with <strong>${appState.memory.score}</strong> points.`,
+                completedLevel >= 4 ? "feedback-success" : "feedback-danger"
+            );
+            dom.memoryMain.textContent = "Done";
+            dom.memoryCopy.textContent = completedLevel >= 4
+                ? "Strong recall. Restart to push the ladder even higher."
+                : "Good baseline. A slower look at each reveal should help next time.";
+            dom.memoryStartBtn.textContent = "Play Again";
+            updateMemoryMeta();
+        }
+
+        function updateMemoryMeta() {
+            dom.memoryLevel.textContent = String(appState.memory.level);
+            dom.memoryLives.textContent = String(appState.memory.lives);
+            dom.memoryScore.textContent = String(appState.memory.score);
+            dom.memoryBestLevel.textContent = String(appState.profile.bestMemoryLevel);
+        }
+
+        function getAverage(values) {
+            return values.reduce((sum, value) => sum + value, 0) / values.length;
+        }
+
+        document.addEventListener("click", (event) => {
+            const actionTarget = event.target.closest("[data-action]");
+            if (!actionTarget) {
+                return;
+            }
+
+            const { action, quiz } = actionTarget.dataset;
+
+            if (action === "go-home") {
+                showScreen("home-screen");
+                return;
+            }
+
+            if (action === "start-reaction") {
+                startReactionChallenge();
+                return;
+            }
+
+            if (action === "start-quiz" && quiz) {
+                startQuiz(quiz);
+                return;
+            }
+
+            if (action === "start-memory") {
+                startMemoryRun();
+            }
+        });
+
+        dom.reactionStartBtn.addEventListener("click", startReactionChallenge);
+        dom.reactionStage.addEventListener("click", handleReactionTap);
+        dom.reactionStage.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                handleReactionTap();
+            }
+        });
+
+        dom.quizOptions.addEventListener("click", (event) => {
+            const button = event.target.closest(".option-button");
+            if (!button) {
+                return;
+            }
+
+            resolveQuizAnswer(Number(button.dataset.optionIndex));
+        });
+
+        dom.memoryStartBtn.addEventListener("click", startMemoryRun);
+        dom.memorySubmit.addEventListener("click", submitMemoryAnswer);
+        dom.memoryInput.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                submitMemoryAnswer();
+            }
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (appState.currentScreen === "quiz-screen" && !appState.quiz.locked) {
+                const optionIndex = Number(event.key) - 1;
+                if (optionIndex >= 0 && optionIndex < 4) {
+                    resolveQuizAnswer(optionIndex);
+                }
+            }
+        });
+
+        renderHomeStats();
+        updateMemoryMeta();
+        updateReactionStats();
+    </script>
+</body>
+</html>
